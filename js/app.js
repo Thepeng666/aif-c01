@@ -63,6 +63,97 @@ function renderKnowledge() {
   document.getElementById("knowledge").innerHTML = window.AIF_KNOWLEDGE_HTML || "<p>知识点没有加载。</p>";
 }
 
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function knowledgeEntries() {
+  return [...document.querySelectorAll("#knowledge details")].map((node) => {
+    const summary = node.querySelector(":scope > summary");
+    const body = node.querySelector(":scope > .section-body");
+    const clone = body ? body.cloneNode(true) : null;
+    if (clone) clone.querySelectorAll("details").forEach((child) => child.remove());
+    const title = summary ? summary.textContent.replace(/\s+/g, " ").trim() : "";
+    const text = clone ? clone.textContent.replace(/\s+/g, " ").trim() : "";
+    const parent = node.parentElement ? node.parentElement.closest("details") : null;
+    const parentTitle = parent ? parent.querySelector(":scope > summary").textContent.replace(/\s+/g, " ").trim() : "";
+    return { node, title, text, parentTitle };
+  }).filter((item) => item.title !== "目录" && item.text);
+}
+
+function excerptAround(text, terms) {
+  const lower = text.toLowerCase();
+  let at = -1;
+  terms.forEach((term) => {
+    const found = lower.indexOf(term);
+    if (found !== -1 && (at === -1 || found < at)) at = found;
+  });
+  if (at < 0) return text.slice(0, 180);
+  const start = Math.max(0, at - 36);
+  const end = Math.min(text.length, at + 140);
+  return `${start ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
+}
+
+function highlightTerms(text, terms) {
+  let html = escapeHtml(text);
+  terms.forEach((term) => {
+    const safe = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    html = html.replace(new RegExp(safe, "gi"), (match) => `<mark>${match}</mark>`);
+  });
+  return html;
+}
+
+function searchKnowledge(raw) {
+  const box = document.getElementById("knowledge-answers");
+  const terms = raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  document.querySelectorAll("#knowledge details.is-hit").forEach((node) => node.classList.remove("is-hit"));
+  if (!terms.length) {
+    box.innerHTML = "";
+    return;
+  }
+  const hits = knowledgeEntries().map((item) => {
+    const title = item.title.toLowerCase();
+    const body = item.text.toLowerCase();
+    if (!terms.every((term) => title.includes(term) || body.includes(term))) return null;
+    const titleHits = terms.filter((term) => title.includes(term)).length;
+    const bodyHits = terms.reduce((count, term) => count + Math.max(body.split(term).length - 1, 0), 0);
+    return { ...item, score: titleHits * 8 + Math.min(bodyHits, 6) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8);
+  if (!hits.length) {
+    box.innerHTML = `<div class="answer-empty">笔记里没有直接写到「${escapeHtml(raw.trim())}」。可以换一个考试里的词，比如回归、RAG、Guardrails。</div>`;
+    return;
+  }
+  box.innerHTML = hits.map((item) => `<article class="answer">
+    <h2>${highlightTerms(item.title, terms)}</h2>
+    ${item.parentTitle ? `<p class="where">${escapeHtml(item.parentTitle)}</p>` : ""}
+    <p>${highlightTerms(excerptAround(item.text, terms), terms)}</p>
+    <button type="button" class="mini" data-open="${item.node.id}">打开这一节</button>
+  </article>`).join("");
+}
+
+function openKnowledgeSection(id) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  document.querySelectorAll("#knowledge details.is-hit").forEach((item) => item.classList.remove("is-hit"));
+  let current = node;
+  while (current) {
+    if (current.tagName === "DETAILS") current.open = true;
+    current = current.parentElement;
+  }
+  node.classList.add("is-hit");
+  node.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function applyTheme(name) {
+  const theme = name === "ironman" ? "ironman" : "sakura";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("aif-c01-theme", theme);
+  document.querySelectorAll("[data-theme-set]").forEach((button) => {
+    button.classList.toggle("is-on", button.dataset.themeSet === theme);
+    button.setAttribute("aria-pressed", button.dataset.themeSet === theme ? "true" : "false");
+  });
+}
+
 function renderPracticeHome() {
   const stats = loadStats();
   const rate = stats.answered ? Math.round((stats.correct / stats.answered) * 100) : 0;
@@ -274,7 +365,28 @@ document.getElementById("domain-cards").onclick = (event) => {
   if (button) startPractice(button.dataset.start);
 };
 document.getElementById("start-exam").onclick = startExam;
+document.querySelector(".theme-switch").onclick = (event) => {
+  const button = event.target.closest("[data-theme-set]");
+  if (button) applyTheme(button.dataset.themeSet);
+};
+document.getElementById("knowledge-search").onsubmit = (event) => {
+  event.preventDefault();
+  searchKnowledge(document.getElementById("knowledge-query").value);
+};
+document.getElementById("knowledge-query").oninput = (event) => {
+  searchKnowledge(event.target.value);
+};
+document.getElementById("knowledge-answers").onclick = (event) => {
+  const button = event.target.closest("[data-open]");
+  if (button) openKnowledgeSection(button.dataset.open);
+};
 
 renderKnowledge();
 renderPracticeHome();
 renderExamHome();
+applyTheme(document.documentElement.dataset.theme || "sakura");
+const presetQuery = new URLSearchParams(location.search).get("q");
+if (presetQuery) {
+  document.getElementById("knowledge-query").value = presetQuery;
+  searchKnowledge(presetQuery);
+}

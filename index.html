@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="sakura">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light only">
   <title>AIF-C01 学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
+  <script>
+    (function () {
+      var query = new URLSearchParams(location.search).get("theme");
+      var saved = query || localStorage.getItem("aif-c01-theme") || "sakura";
+      document.documentElement.dataset.theme = saved === "ironman" ? "ironman" : "sakura";
+    })();
+  </script>
 </head>
 <body>
-  <div class="sakura" aria-hidden="true">
+  <div class="petals sakura" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="petals snow" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -21,19 +32,30 @@
         <small>AIF-C01 · 指南 1.2</small>
       </div>
     </div>
-    <nav class="tabs" aria-label="主要功能">
-      <button type="button" class="tab is-on" data-view="learn">知识点</button>
-      <button type="button" class="tab" data-view="practice">刷题</button>
-      <button type="button" class="tab" data-view="exam">模拟考试</button>
-    </nav>
+    <div class="header-actions">
+      <nav class="tabs" aria-label="主要功能">
+        <button type="button" class="tab is-on" data-view="learn">知识点</button>
+        <button type="button" class="tab" data-view="practice">刷题</button>
+        <button type="button" class="tab" data-view="exam">模拟考试</button>
+      </nav>
+      <div class="theme-switch" role="group" aria-label="切换主题">
+        <button type="button" data-theme-set="sakura">樱花</button>
+        <button type="button" data-theme-set="ironman">钢铁侠</button>
+      </div>
+    </div>
   </header>
 
   <main>
     <section id="view-learn" class="view is-on">
       <div class="intro">
         <h1>知识点</h1>
-        <p>按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开，看完可以再收起。</p>
+        <p>按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。也可以直接搜索，笔记里对应的说明会列在下面。</p>
       </div>
+      <form class="search" id="knowledge-search">
+        <input id="knowledge-query" type="search" placeholder="搜知识点，例如：回归、RAG、Bedrock" autocomplete="off">
+        <button class="primary" type="submit">查找</button>
+      </form>
+      <div id="knowledge-answers" class="answers"></div>
       <article id="knowledge" class="knowledge"></article>
     </section>
 
@@ -69,8 +91,8 @@
     </section>
   </main>
 
-  <script src="data/questions.js?v=3"></script>
-  <script src="data/knowledge.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="data/questions.js?v=4"></script>
+  <script src="data/knowledge.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
