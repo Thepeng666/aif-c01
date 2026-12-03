@@ -1,5 +1,6 @@
 :root {
-  --bg: #f3f6f8;
+  color-scheme: light only;
+  --bg: #f7f8fa;
   --bg-2: #ffffff;
   --card: #ffffff;
   --line: #d5e1ea;
@@ -19,8 +20,7 @@ body {
   min-height: 100vh;
   color: var(--text);
   font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-  background:
-    linear-gradient(180deg, #e7f2f6 0%, var(--bg) 280px);
+  background: #ffffff;
 }
 .bg-grid {
   position: fixed;
