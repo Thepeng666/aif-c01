@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+preview.png
+data/_snip.txt
+data/_d1_count.txt
