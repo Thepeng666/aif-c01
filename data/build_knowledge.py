@@ -70,7 +70,8 @@ def render(text, depth=0):
                 SECTIONS.append((section_id, plain))
             else:
                 section_id = f"n{depth}-{close}"
-        opened = " open" if re.search(r"\sopen(\s|>)", open_tag) else ""
+        source_open = re.search(r"\sopen(\s|>)", open_tag)
+        opened = " open" if depth > 0 or source_open else ""
         parts.append(
             f'<details id="{section_id}"{opened}><summary>{summary}</summary>'
             f'<div class="section-body">{body_html}</div></details>'
