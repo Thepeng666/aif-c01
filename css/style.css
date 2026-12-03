@@ -1,3 +1,44 @@
+html[data-theme="light"] {
+  color-scheme: light;
+  --card: #ffffff;
+  --line: #d5e1ea;
+  --text: #1b2832;
+  --muted: #5d6e7a;
+  --cyan: #0c6e8a;
+  --cyan-2: #0a5670;
+  --warn: #b86a12;
+  --bad: #b4233c;
+  --ok: #1f7a45;
+  --shadow: 0 10px 28px rgba(22, 48, 66, 0.08);
+  --heading: #0a5670;
+  --summary-bg: #f4fafc;
+  --summary-nested: #f7fbfd;
+  --nested-bg: #ffffff;
+  --table-bg: #ffffff;
+  --table-head: #e7f3f7;
+  --table-head-text: #0a5670;
+  --table-line: #d5e1ea;
+  --choice-bg: #ffffff;
+  --picked-bg: #f3fafb;
+  --right-bg: #e8f6ee;
+  --wrong-bg: #fdecee;
+  --explain-bg: #f3fafb;
+  --header-bg: rgba(255, 255, 255, 0.92);
+  --tab-bg: transparent;
+  --tab-on: #0c6e8a;
+  --primary: #0c6e8a;
+  --primary-text: #ffffff;
+  --mark: #f4fbfc;
+  --mark-text: #0c6e8a;
+  --ghost-bg: #ffffff;
+  --dot-bg: #ffffff;
+  --radius: 12px;
+  --pin: "▸ ";
+  --pre-bg: #f6fafb;
+  --open-line: #d5e1ea;
+  --mark-hl: #d7f1c8;
+  --mark-text-hl: #1b2832;
+}
 html[data-theme="sakura"] {
   color-scheme: light;
   --card: rgba(255, 252, 253, 0.92);
@@ -87,6 +128,9 @@ body {
   min-height: 100vh;
   color: var(--text);
   font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(180deg, #e7f2f6 0%, #f7f8fa 280px);
+}
+html[data-theme="sakura"] body {
   background: linear-gradient(180deg, #ffe3ee 0%, #fff5f7 38%, #fffaf4 100%);
 }
 html[data-theme="ironman"] body {
@@ -103,6 +147,7 @@ html[data-theme="ironman"] body {
   pointer-events: none;
   z-index: 0;
 }
+html[data-theme="light"] .petals,
 html[data-theme="sakura"] .snow,
 html[data-theme="ironman"] .sakura { display: none; }
 .petals span {
@@ -236,7 +281,14 @@ html[data-theme="ironman"] .sakura { display: none; }
   color: var(--muted);
   padding: 8px 16px;
 }
-.theme-switch button { padding: 6px 12px; }
+.theme-switch button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.theme-switch svg { width: 18px; height: 18px; display: block; }
 .tab.is-on, .theme-switch button.is-on {
   color: #fff;
   background: var(--tab-on);
@@ -250,13 +302,14 @@ main { padding: 28px 7vw 72px; }
 .intro h1 { margin: 0 0 8px; font-size: 34px; font-weight: 700; color: var(--heading); }
 .intro p { margin: 0; max-width: 760px; color: var(--muted); line-height: 1.7; }
 
-.search { display: flex; gap: 8px; margin-top: 18px; max-width: 760px; }
+.search { display: flex; gap: 8px; margin: 0; flex: 1; max-width: 460px; }
+.search.is-hidden { display: none; }
 .search input {
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 12px 16px;
+  padding: 8px 14px;
   font: inherit;
   color: var(--text);
   background: var(--choice-bg);
@@ -414,17 +467,41 @@ main { padding: 28px 7vw 72px; }
 }
 .dot.is-done { color: var(--cyan-2); border-color: var(--cyan); }
 .dot.is-current { background: var(--cyan); color: #2a1608; border-color: transparent; }
+html[data-theme="light"] .dot.is-current,
 html[data-theme="sakura"] .dot.is-current { color: #fff; }
+html[data-theme="light"] .mark { border-color: var(--cyan); box-shadow: none; }
 .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .hidden { display: none !important; }
 .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 16px 0; }
 .tag { font-size: 12px; letter-spacing: 0.08em; color: var(--cyan-2); }
 .history-item { padding: 10px 0; border-bottom: 1px dashed var(--line); color: var(--muted); }
 
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(24, 28, 34, 0.46);
+}
+.modal-card {
+  width: min(440px, 100%);
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+.modal-card h2 { margin: 0 0 8px; color: var(--heading); font-size: 22px; }
+.modal-card p { margin: 0 0 16px; line-height: 1.7; }
+
 @media (max-width: 800px) {
   .top, main { padding-left: 18px; padding-right: 18px; }
   .top, .header-actions { flex-direction: column; align-items: flex-start; }
-  .stat-row, .exam-panel, .search { grid-template-columns: 1fr; display: grid; }
+  .search { max-width: none; width: 100%; }
+  .stat-row, .exam-panel { grid-template-columns: 1fr; display: grid; }
 }
 @media (prefers-reduced-motion: reduce) {
   .petals span { animation: none; top: 12vh; }

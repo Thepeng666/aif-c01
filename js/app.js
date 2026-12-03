@@ -53,10 +53,27 @@ function letters(indexes) {
   return indexes.map((index) => "ABCDE"[index]).join("、");
 }
 
-function showView(name) {
+let activeExam = null;
+let currentView = "learn";
+let pendingView = null;
+
+function applyView(name) {
+  currentView = name;
+  document.body.dataset.view = name;
   document.querySelectorAll(".view").forEach((view) => view.classList.remove("is-on"));
   document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("is-on", tab.dataset.view === name));
   document.getElementById(`view-${name}`).classList.add("is-on");
+  document.getElementById("knowledge-search").classList.toggle("is-hidden", name !== "learn");
+}
+
+function showView(name) {
+  if (name === currentView) return;
+  if (activeExam && name !== "exam") {
+    pendingView = name;
+    document.getElementById("leave-exam").classList.remove("hidden");
+    return;
+  }
+  applyView(name);
 }
 
 function renderKnowledge() {
@@ -145,9 +162,9 @@ function openKnowledgeSection(id) {
 }
 
 function applyTheme(name) {
-  const theme = name === "ironman" ? "ironman" : "sakura";
+  const theme = name === "ironman" || name === "sakura" ? name : "light";
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem("aif-c01-theme", theme);
+  localStorage.setItem("aif-c01-look", theme);
   document.querySelectorAll("[data-theme-set]").forEach((button) => {
     button.classList.toggle("is-on", button.dataset.themeSet === theme);
     button.setAttribute("aria-pressed", button.dataset.themeSet === theme ? "true" : "false");
@@ -251,6 +268,7 @@ function mountRunner(host, questions, mode) {
   function scoreExam() {
     if (finished) return;
     finished = true;
+    if (mode === "exam") activeExam = null;
     if (timerId) clearInterval(timerId);
     let correct = 0;
     const byDomain = {};
@@ -284,6 +302,7 @@ function mountRunner(host, questions, mode) {
 
   function leave() {
     if (timerId) clearInterval(timerId);
+    if (mode === "exam") activeExam = null;
     if (mode === "practice") {
       document.getElementById("practice-run").classList.add("hidden");
       document.getElementById("practice-home").classList.remove("hidden");
@@ -309,6 +328,18 @@ function mountRunner(host, questions, mode) {
   };
 
   if (mode === "exam") {
+    activeExam = {
+      stop() {
+        if (finished) return;
+        finished = true;
+        if (timerId) clearInterval(timerId);
+        activeExam = null;
+        host.innerHTML = "";
+        host.classList.add("hidden");
+        document.getElementById("exam-home").classList.remove("hidden");
+        renderExamHome();
+      }
+    };
     timerId = setInterval(() => {
       remain -= 1;
       const clock = document.getElementById("clock");
@@ -380,11 +411,25 @@ document.getElementById("knowledge-answers").onclick = (event) => {
   const button = event.target.closest("[data-open]");
   if (button) openKnowledgeSection(button.dataset.open);
 };
+document.getElementById("leave-exam-confirm").onclick = () => {
+  document.getElementById("leave-exam").classList.add("hidden");
+  if (activeExam) activeExam.stop();
+  if (pendingView) applyView(pendingView);
+  pendingView = null;
+};
+document.getElementById("leave-exam-stay").onclick = () => {
+  document.getElementById("leave-exam").classList.add("hidden");
+  pendingView = null;
+};
+document.getElementById("leave-exam").onclick = (event) => {
+  if (event.target.id === "leave-exam") document.getElementById("leave-exam-stay").click();
+};
 
 renderKnowledge();
 renderPracticeHome();
 renderExamHome();
-applyTheme(document.documentElement.dataset.theme || "sakura");
+applyView("learn");
+applyTheme(document.documentElement.dataset.theme || "light");
 const presetQuery = new URLSearchParams(location.search).get("q");
 if (presetQuery) {
   document.getElementById("knowledge-query").value = presetQuery;

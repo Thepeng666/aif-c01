@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="sakura">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AIF-C01 学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script>
     (function () {
+      var allowed = { light: 1, sakura: 1, ironman: 1 };
       var query = new URLSearchParams(location.search).get("theme");
-      var saved = query || localStorage.getItem("aif-c01-theme") || "sakura";
-      document.documentElement.dataset.theme = saved === "ironman" ? "ironman" : "sakura";
+      var saved = query || localStorage.getItem("aif-c01-look") || "light";
+      document.documentElement.dataset.theme = allowed[saved] ? saved : "light";
     })();
   </script>
 </head>
@@ -32,6 +33,10 @@
         <small>AIF-C01 · 指南 1.2</small>
       </div>
     </div>
+    <form class="search header-search" id="knowledge-search">
+      <input id="knowledge-query" type="search" placeholder="搜知识点，例如：回归、RAG、Bedrock" autocomplete="off">
+      <button class="primary" type="submit">查找</button>
+    </form>
     <div class="header-actions">
       <nav class="tabs" aria-label="主要功能">
         <button type="button" class="tab is-on" data-view="learn">知识点</button>
@@ -39,8 +44,15 @@
         <button type="button" class="tab" data-view="exam">模拟考试</button>
       </nav>
       <div class="theme-switch" role="group" aria-label="切换主题">
-        <button type="button" data-theme-set="sakura">樱花</button>
-        <button type="button" data-theme-set="ironman">钢铁侠</button>
+        <button type="button" data-theme-set="light" title="默认浅色" aria-label="默认浅色">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M19.2 4.8l-1.8 1.8M6.6 17.4l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+        </button>
+        <button type="button" data-theme-set="sakura" title="樱花" aria-label="樱花">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1" fill="currentColor"></circle><circle cx="12" cy="6.2" r="2.5" fill="currentColor"></circle><circle cx="17" cy="9.6" r="2.5" fill="currentColor"></circle><circle cx="15.2" cy="15.6" r="2.5" fill="currentColor"></circle><circle cx="8.8" cy="15.6" r="2.5" fill="currentColor"></circle><circle cx="7" cy="9.6" r="2.5" fill="currentColor"></circle></svg>
+        </button>
+        <button type="button" data-theme-set="ironman" title="钢铁侠" aria-label="钢铁侠">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="12" cy="12" r="3.2" fill="currentColor"></circle><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="1.4"></circle></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -49,12 +61,8 @@
     <section id="view-learn" class="view is-on">
       <div class="intro">
         <h1>知识点</h1>
-        <p>按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。也可以直接搜索，笔记里对应的说明会列在下面。</p>
+        <p>按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，对应说明会列在下面。</p>
       </div>
-      <form class="search" id="knowledge-search">
-        <input id="knowledge-query" type="search" placeholder="搜知识点，例如：回归、RAG、Bedrock" autocomplete="off">
-        <button class="primary" type="submit">查找</button>
-      </form>
       <div id="knowledge-answers" class="answers"></div>
       <article id="knowledge" class="knowledge"></article>
     </section>
@@ -91,8 +99,19 @@
     </section>
   </main>
 
-  <script src="data/questions.js?v=4"></script>
-  <script src="data/knowledge.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <div id="leave-exam" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leave-exam-title">
+    <div class="modal-card">
+      <h2 id="leave-exam-title">要离开这场模拟考试吗？</h2>
+      <p>确认切换会取消本场考试，已作答的题目不会记分。取消则留在考试里继续作答。</p>
+      <div class="actions">
+        <button type="button" class="primary" id="leave-exam-confirm">确认切换</button>
+        <button type="button" class="ghost" id="leave-exam-stay">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/questions.js?v=5"></script>
+  <script src="data/knowledge.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>
