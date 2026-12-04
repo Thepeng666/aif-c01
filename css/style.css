@@ -245,6 +245,14 @@ html[data-theme="ironman"] .sakura { display: none; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; gap: 12px; align-items: center; }
+.exam-pick select {
+  font: inherit;
+  color: var(--text);
+  background: var(--choice-bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 12px;
+}
 .brand strong { display: block; letter-spacing: 0.03em; }
 .brand small { color: var(--muted); }
 .header-actions { display: flex; align-items: center; gap: 12px; }

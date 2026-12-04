@@ -1,17 +1,61 @@
-const DOMAINS = {
-  1: { name: "域 1　AI 与机器学习基础", weight: "20%" },
-  2: { name: "域 2　生成式 AI 基础", weight: "24%" },
-  3: { name: "域 3　基础模型的应用", weight: "28%" },
-  4: { name: "域 4　负责任的 AI", weight: "14%" },
-  5: { name: "域 5　安全、合规与治理", weight: "14%" }
+const EXAM_PROFILES = {
+  aif: {
+    mark: "AIF",
+    title: "AWS AI Practitioner",
+    sub: "AIF-C01 · 指南 1.2",
+    learn: "按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，结果会在弹窗里打开。",
+    practice: "按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。",
+    exam: "65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。",
+    search: "搜知识点，例如：回归、RAG、Bedrock",
+    count: 65,
+    minutes: 90,
+    domains: {
+      1: { name: "域 1　AI 与机器学习基础", weight: "20%" },
+      2: { name: "域 2　生成式 AI 基础", weight: "24%" },
+      3: { name: "域 3　基础模型的应用", weight: "28%" },
+      4: { name: "域 4　负责任的 AI", weight: "14%" },
+      5: { name: "域 5　安全、合规与治理", weight: "14%" }
+    },
+    quota: { 1: 13, 2: 16, 3: 18, 4: 9, 5: 9 },
+    seconds: 90 * 60,
+    bank: () => window.AIF_QUESTIONS || [],
+    knowledge: () => window.AIF_KNOWLEDGE_HTML || "",
+    statsKey: "aif-c01-stats",
+    historyKey: "aif-c01-exams"
+  },
+  aib: {
+    mark: "AIB",
+    title: "AI Business Strategist",
+    sub: "AIB-C01 · Beta 85 题",
+    learn: "按四个领域整理业务战略笔记，并接上 Skill Builder 的官方备考入口。大节默认收起。搜索结果在弹窗里打开。",
+    practice: "题目和选项都是英文。确认答案后显示题干译文、选项译文和中文解析。每次进入会打乱题目和选项。",
+    exam: "按当前 Beta 场次：85 题、170 分钟，四个领域全部抽入并打乱顺序和选项。考试指南里的标准场次是 130 分钟，预约后以考场说明为准。未作答按错误计。这里的正确率是原始分，不是缩放分 700。考试过程中只显示英文。",
+    search: "搜知识点，例如：ROI、治理、RAG、准备度",
+    count: 85,
+    minutes: 170,
+    domains: {
+      1: { name: "域 1　AI 基础知识和素养", weight: "24%" },
+      2: { name: "域 2　AI 战略和商业价值", weight: "28%" },
+      3: { name: "域 3　AI 监管与负责任的领导力", weight: "24%" },
+      4: { name: "域 4　业务准备、领导力与转型", weight: "24%" }
+    },
+    quota: { 1: 21, 2: 24, 3: 20, 4: 20 },
+    seconds: 170 * 60,
+    bank: () => window.AIB_QUESTIONS || [],
+    knowledge: () => window.AIB_KNOWLEDGE_HTML || "",
+    statsKey: "aib-c01-stats",
+    historyKey: "aib-c01-exams"
+  }
 };
 
-const EXAM_QUOTA = { 1: 13, 2: 16, 3: 18, 4: 9, 5: 9 };
-const EXAM_SECONDS = 90 * 60;
-const BANK = window.AIF_QUESTIONS || [];
-
-const statsKey = "aif-c01-stats";
-const historyKey = "aif-c01-exams";
+let currentExamId = "aif";
+let DOMAINS = EXAM_PROFILES.aif.domains;
+let EXAM_QUOTA = EXAM_PROFILES.aif.quota;
+let EXAM_SECONDS = EXAM_PROFILES.aif.seconds;
+let BANK = [];
+let statsKey = EXAM_PROFILES.aif.statsKey;
+let historyKey = EXAM_PROFILES.aif.historyKey;
+let pendingExam = null;
 
 function loadStats() {
   try { return JSON.parse(localStorage.getItem(statsKey)) || { answered: 0, correct: 0 }; }
@@ -35,11 +79,26 @@ function shuffle(list) {
 
 function prepareQuestion(question) {
   const order = shuffle(question.choices.map((_, index) => index));
-  return {
+  const next = {
     ...question,
     choices: order.map((index) => question.choices[index]),
     answer: question.answer.map((index) => order.indexOf(index)).sort((a, b) => a - b)
   };
+  if (question.choicesZh) next.choicesZh = order.map((index) => question.choicesZh[index]);
+  return next;
+}
+
+function practiceExplain(question, chosen) {
+  const ok = sameSet(chosen, question.answer);
+  const head = `${ok ? "答对了。" : "这题不对。"} 答案是 ${letters(question.answer)}。`;
+  if (!question.stemZh) return `<div class="explain"><p>${head}${escapeHtml(question.explain || "")}</p></div>`;
+  const options = (question.choicesZh || []).map((text, index) => `${"ABCDE"[index]}. ${escapeHtml(text)}`).join("<br>");
+  return `<div class="explain">
+    <p>${head}</p>
+    <p><b>题干译文</b><br>${escapeHtml(question.stemZh)}</p>
+    <p><b>选项译文</b><br>${options}</p>
+    <p><b>解析</b><br>${escapeHtml(question.explain || "")}</p>
+  </div>`;
 }
 
 function sameSet(a, b) {
@@ -77,7 +136,47 @@ function showView(name) {
 }
 
 function renderKnowledge() {
-  document.getElementById("knowledge").innerHTML = window.AIF_KNOWLEDGE_HTML || "<p>知识点没有加载。</p>";
+  const html = EXAM_PROFILES[currentExamId].knowledge();
+  document.getElementById("knowledge").innerHTML = html || "<p>知识点没有加载。</p>";
+}
+
+function resetRuns() {
+  ["practice-run", "exam-run"].forEach((id) => {
+    const node = document.getElementById(id);
+    node.classList.add("hidden");
+    node.innerHTML = "";
+  });
+  document.getElementById("practice-home").classList.remove("hidden");
+  document.getElementById("exam-home").classList.remove("hidden");
+}
+
+function applyExamProfile(id) {
+  const profile = EXAM_PROFILES[id] || EXAM_PROFILES.aif;
+  currentExamId = profile === EXAM_PROFILES.aib ? "aib" : "aif";
+  DOMAINS = profile.domains;
+  EXAM_QUOTA = profile.quota;
+  EXAM_SECONDS = profile.seconds;
+  BANK = profile.bank();
+  statsKey = profile.statsKey;
+  historyKey = profile.historyKey;
+  localStorage.setItem("aif-site-exam", currentExamId);
+  document.getElementById("exam-switch").value = currentExamId;
+  document.getElementById("brand-mark").textContent = profile.mark;
+  document.getElementById("brand-title").textContent = profile.title;
+  document.getElementById("brand-sub").textContent = profile.sub;
+  document.getElementById("learn-blurb").textContent = profile.learn;
+  document.getElementById("practice-blurb").textContent = profile.practice;
+  document.getElementById("exam-blurb").textContent = profile.exam;
+  document.getElementById("exam-count").textContent = profile.count;
+  document.getElementById("exam-minutes").textContent = profile.minutes;
+  document.getElementById("exam-domains").textContent = Object.keys(profile.domains).length;
+  document.getElementById("knowledge-query").placeholder = profile.search;
+  document.title = `${profile.mark}-C01 学习与模拟考试`;
+  closeSearchModal();
+  resetRuns();
+  renderKnowledge();
+  renderPracticeHome();
+  renderExamHome();
 }
 
 function escapeHtml(value) {
@@ -198,7 +297,7 @@ function renderPracticeHome() {
   document.getElementById("domain-cards").innerHTML = cards + `
     <article class="card">
       <p class="tag">ALL</p>
-      <h2>五个领域混在一起</h2>
+      <h2>${Object.keys(DOMAINS).length} 个领域混在一起</h2>
       <p>${BANK.length} 道题全部打乱</p>
       <button type="button" class="primary" data-start="all">开始混合练习</button>
     </article>`;
@@ -228,7 +327,7 @@ function mountRunner(host, questions, mode) {
       } else if (on) mark = " is-picked";
       return `<button type="button" class="choice${mark}" data-choice="${choiceIndex}" ${locked ? "disabled" : ""}>${"ABCDE"[choiceIndex]}. ${text}</button>`;
     }).join("");
-    const explain = locked ? `<div class="explain">${sameSet(chosen, question.answer) ? "答对了。" : "这题不对。"} 答案是 ${letters(question.answer)}。${question.explain}</div>` : "";
+    const explain = locked ? practiceExplain(question, chosen) : "";
     const dots = mode === "exam" ? `<div class="nav-dots">${paper.map((_, dot) => `<button type="button" class="dot${picked[dot].length ? " is-done" : ""}${dot === index ? " is-current" : ""}" data-jump="${dot}">${dot + 1}</button>`).join("")}</div>` : "";
     const clock = mode === "exam" ? `<span class="timer" id="clock">${formatTime(remain)}</span>` : "";
     host.innerHTML = `<div class="runner">
@@ -295,7 +394,8 @@ function mountRunner(host, questions, mode) {
     const rows = Object.entries(byDomain).map(([domain, item]) => `<div class="stat"><b>${item.correct}/${item.total}</b><span>${DOMAINS[domain].name}</span></div>`).join("");
     const review = paper.map((question, questionIndex) => {
       const ok = picked[questionIndex].length && sameSet(picked[questionIndex], question.answer);
-      return `<details class="card"><summary>${ok ? "正确" : "错误"} · 第 ${questionIndex + 1} 题</summary><p>${question.stem}</p><p>你的选择：${picked[questionIndex].length ? letters(picked[questionIndex]) : "未答"}。答案：${letters(question.answer)}。</p><p>${question.explain}</p></details>`;
+      const bilingual = question.stemZh ? `<p><b>题干译文</b> ${escapeHtml(question.stemZh)}</p><p><b>解析</b> ${escapeHtml(question.explain || "")}</p>` : `<p>${escapeHtml(question.explain || "")}</p>`;
+      return `<details class="card"><summary>${ok ? "正确" : "错误"} · 第 ${questionIndex + 1} 题</summary><p>${escapeHtml(question.stem)}</p><p>你的选择：${picked[questionIndex].length ? letters(picked[questionIndex]) : "未答"}。答案：${letters(question.answer)}。</p>${bilingual}</details>`;
     }).join("");
     host.innerHTML = `<div class="runner">
       <p class="tag">本场结果</p>
@@ -419,12 +519,18 @@ document.getElementById("knowledge-answers").onclick = (event) => {
 document.getElementById("leave-exam-confirm").onclick = () => {
   document.getElementById("leave-exam").classList.add("hidden");
   if (activeExam) activeExam.stop();
+  if (pendingExam) {
+    applyExamProfile(pendingExam);
+    pendingExam = null;
+  }
   if (pendingView) applyView(pendingView);
   pendingView = null;
 };
 document.getElementById("leave-exam-stay").onclick = () => {
   document.getElementById("leave-exam").classList.add("hidden");
   pendingView = null;
+  pendingExam = null;
+  document.getElementById("exam-switch").value = currentExamId;
 };
 document.getElementById("leave-exam").onclick = (event) => {
   if (event.target.id === "leave-exam") document.getElementById("leave-exam-stay").click();
@@ -434,9 +540,20 @@ document.getElementById("search-modal").onclick = (event) => {
   if (event.target.id === "search-modal") closeSearchModal();
 };
 
-renderKnowledge();
-renderPracticeHome();
-renderExamHome();
+document.getElementById("exam-switch").onchange = (event) => {
+  const next = event.target.value;
+  if (next === currentExamId) return;
+  if (activeExam) {
+    event.target.value = currentExamId;
+    pendingExam = next;
+    document.getElementById("leave-exam").classList.remove("hidden");
+    return;
+  }
+  applyExamProfile(next);
+};
+
+const presetExam = new URLSearchParams(location.search).get("exam");
+applyExamProfile(presetExam || localStorage.getItem("aif-site-exam") || "aif");
 applyView("learn");
 applyTheme(document.documentElement.dataset.theme || "light");
 const presetQuery = new URLSearchParams(location.search).get("q");

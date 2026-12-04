@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AIF-C01 学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <title>AWS 认证学习与模拟考试</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
   <script>
     (function () {
       var allowed = { light: 1, sakura: 1, ironman: 1 };
@@ -27,12 +27,18 @@
   </div>
   <header class="top">
     <div class="brand">
-      <span class="mark">AIF</span>
+      <span class="mark" id="brand-mark">AIF</span>
       <div>
-        <strong>AWS AI Practitioner</strong>
-        <small>AIF-C01 · 指南 1.2</small>
+        <strong id="brand-title">AWS AI Practitioner</strong>
+        <small id="brand-sub">AIF-C01 · 指南 1.2</small>
       </div>
     </div>
+    <label class="exam-pick">
+      <select id="exam-switch" aria-label="选择考试">
+        <option value="aif">AIF-C01</option>
+        <option value="aib">AIB-C01</option>
+      </select>
+    </label>
     <form class="search header-search" id="knowledge-search">
       <input id="knowledge-query" type="search" placeholder="搜知识点，例如：回归、RAG、Bedrock" autocomplete="off" aria-label="搜索知识点">
       <button class="search-go" type="submit" aria-label="搜索">
@@ -63,7 +69,7 @@
     <section id="view-learn" class="view is-on">
       <div class="intro">
         <h1>知识点</h1>
-        <p>按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，结果会在弹窗里打开。</p>
+        <p id="learn-blurb">按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，结果会在弹窗里打开。</p>
       </div>
       <article id="knowledge" class="knowledge"></article>
     </section>
@@ -72,7 +78,7 @@
       <div id="practice-home">
         <div class="intro">
           <h1>刷题</h1>
-          <p>按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。</p>
+          <p id="practice-blurb">按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。</p>
         </div>
         <div class="stat-row" id="practice-stats"></div>
         <div class="card-grid" id="domain-cards"></div>
@@ -84,13 +90,13 @@
       <div id="exam-home">
         <div class="intro">
           <h1>模拟考试</h1>
-          <p>65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。</p>
+          <p id="exam-blurb">65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。</p>
         </div>
         <div class="exam-panel">
           <ul class="exam-facts">
-            <li><b>65</b><span>题目</span></li>
-            <li><b>90</b><span>分钟</span></li>
-            <li><b>5</b><span>个领域</span></li>
+            <li><b id="exam-count">65</b><span>题目</span></li>
+            <li><b id="exam-minutes">90</b><span>分钟</span></li>
+            <li><b id="exam-domains">5</b><span>个领域</span></li>
           </ul>
           <button type="button" class="primary" id="start-exam">开始一场新的模拟考</button>
         </div>
@@ -121,8 +127,10 @@
     </div>
   </div>
 
-  <script src="data/questions.js?v=6"></script>
-  <script src="data/knowledge.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="data/questions.js?v=7"></script>
+  <script src="data/knowledge.js?v=7"></script>
+  <script src="data/aib-questions.js?v=7"></script>
+  <script src="data/aib-knowledge.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
