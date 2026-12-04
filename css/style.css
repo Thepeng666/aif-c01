@@ -170,20 +170,49 @@ html[data-theme="light"] .petals { display: none; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; gap: 12px; align-items: center; flex: 0 0 auto; }
-.brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.brand strong { display: block; letter-spacing: 0.03em; white-space: nowrap; }
-.brand small { color: var(--muted); }
-.exam-switch { display: flex; gap: 10px; }
-.exam-switch button {
-  border: 0;
+.brand-copy { display: flex; align-items: center; gap: 2px; }
+.brand strong { letter-spacing: 0.03em; white-space: nowrap; }
+.exam-menu { position: relative; }
+.exam-menu-btn {
+  width: 28px;
+  height: 28px;
   padding: 0;
+  border: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
   background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
+  color: var(--heading);
   cursor: pointer;
 }
-.exam-switch button.is-on { color: var(--heading); font-weight: 700; }
+.exam-menu-btn:hover, .exam-menu-btn[aria-expanded="true"] { background: var(--summary-bg); }
+.exam-menu-btn svg { width: 18px; height: 18px; display: block; }
+.exam-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 132px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+.exam-menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.exam-menu-list button:hover { background: var(--summary-bg); }
+.exam-menu-list button.is-on { color: var(--heading); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .mark {
   width: 48px;

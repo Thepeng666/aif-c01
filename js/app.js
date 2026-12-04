@@ -167,7 +167,6 @@ function applyExamProfile(id) {
   });
   document.getElementById("brand-mark").textContent = profile.mark;
   document.getElementById("brand-title").textContent = profile.title;
-  document.getElementById("brand-sub").textContent = profile.sub;
   document.getElementById("learn-blurb").textContent = profile.learn;
   document.getElementById("practice-blurb").textContent = profile.practice;
   document.getElementById("exam-blurb").textContent = profile.exam;
@@ -546,10 +545,20 @@ document.getElementById("search-modal").onclick = (event) => {
   if (event.target.id === "search-modal") closeSearchModal();
 };
 
-document.querySelector(".exam-switch").onclick = (event) => {
+function closeExamMenu() {
+  document.getElementById("exam-menu").classList.add("hidden");
+  document.getElementById("exam-menu-btn").setAttribute("aria-expanded", "false");
+}
+document.getElementById("exam-menu-btn").onclick = () => {
+  const menu = document.getElementById("exam-menu");
+  menu.classList.toggle("hidden");
+  document.getElementById("exam-menu-btn").setAttribute("aria-expanded", menu.classList.contains("hidden") ? "false" : "true");
+};
+document.getElementById("exam-menu").onclick = (event) => {
   const button = event.target.closest("[data-exam]");
   if (!button) return;
   const next = button.dataset.exam;
+  closeExamMenu();
   if (next === currentExamId) return;
   if (activeExam) {
     pendingExam = next;
@@ -558,6 +567,9 @@ document.querySelector(".exam-switch").onclick = (event) => {
   }
   applyExamProfile(next);
 };
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".exam-menu")) closeExamMenu();
+});
 
 const presetExam = new URLSearchParams(location.search).get("exam");
 applyExamProfile(presetExam || localStorage.getItem("aif-site-exam") || "aif");

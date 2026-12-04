@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AWS 认证学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
   <script>
     (function () {
       var allowed = { light: 1, sakura: 1 };
@@ -25,11 +25,15 @@
       <span class="mark" id="brand-mark">AIF</span>
       <div class="brand-copy">
         <strong id="brand-title">AWS AI Practitioner</strong>
-        <div class="exam-switch" role="group" aria-label="选择考试">
-          <button type="button" data-exam="aif" class="is-on">AIF-C01</button>
-          <button type="button" data-exam="aib">AIB-C01</button>
+        <div class="exam-menu">
+          <button type="button" class="exam-menu-btn" id="exam-menu-btn" aria-label="切换考试" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <div class="exam-menu-list hidden" id="exam-menu" role="menu">
+            <button type="button" data-exam="aif" class="is-on" role="menuitem">AIF-C01</button>
+            <button type="button" data-exam="aib" role="menuitem">AIB-C01</button>
+          </div>
         </div>
-        <small id="brand-sub">指南 1.2</small>
       </div>
     </div>
     <form class="search header-search" id="knowledge-search">
@@ -121,6 +125,6 @@
   <script src="data/knowledge.js?v=9"></script>
   <script src="data/aib-questions.js?v=9"></script>
   <script src="data/aib-knowledge.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
