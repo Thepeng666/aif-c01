@@ -3,7 +3,7 @@ const EXAM_PROFILES = {
     mark: "AIF",
     title: "AWS AI Practitioner",
     sub: "指南 1.2",
-    learn: "按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，结果会在弹窗里打开。",
+    learn: "大节默认收起。同一层的折叠只展开一个。搜索结果在弹窗里打开。",
     practice: "按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。",
     exam: "65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。",
     search: "搜知识点，例如：回归、RAG、Bedrock",
@@ -27,7 +27,7 @@ const EXAM_PROFILES = {
     mark: "AIB",
     title: "AI Business Strategist",
     sub: "Beta · 85 题",
-    learn: "按四个领域整理业务战略笔记，并接上 Skill Builder 的官方备考入口。大节默认收起。搜索结果在弹窗里打开。",
+    learn: "按四个领域整理业务战略笔记，并接上 Skill Builder 的官方备考入口。大节默认收起，同一层只展开一个。",
     practice: "题目和选项都是英文。确认答案后显示题干译文、选项译文和中文解析。每次进入会打乱题目和选项。",
     exam: "按当前 Beta 场次：85 题、170 分钟，四个领域全部抽入并打乱顺序和选项。考试指南里的标准场次是 130 分钟，预约后以考场说明为准。未作答按错误计。这里的正确率是原始分，不是缩放分 700。考试过程中只显示英文。",
     search: "搜知识点，例如：ROI、治理、RAG、准备度",
@@ -135,9 +135,32 @@ function showView(name) {
   applyView(name);
 }
 
+function closeSiblingDetails(details) {
+  const parent = details.parentElement;
+  if (!parent) return;
+  parent.querySelectorAll(":scope > details").forEach((item) => {
+    if (item !== details) item.open = false;
+  });
+}
+
+function enforceAccordion(root) {
+  root.querySelectorAll("details[open]").forEach((details) => {
+    const parent = details.parentElement;
+    if (!parent) return;
+    let seen = false;
+    parent.querySelectorAll(":scope > details").forEach((item) => {
+      if (!item.open) return;
+      if (seen) item.open = false;
+      seen = true;
+    });
+  });
+}
+
 function renderKnowledge() {
   const html = EXAM_PROFILES[currentExamId].knowledge();
-  document.getElementById("knowledge").innerHTML = html || "<p>知识点没有加载。</p>";
+  const root = document.getElementById("knowledge");
+  root.innerHTML = html || "<p>知识点没有加载。</p>";
+  enforceAccordion(root);
 }
 
 function resetRuns() {
@@ -264,20 +287,159 @@ function openKnowledgeSection(id) {
   document.querySelectorAll("#knowledge details.is-hit").forEach((item) => item.classList.remove("is-hit"));
   let current = node;
   while (current) {
-    if (current.tagName === "DETAILS") current.open = true;
+    if (current.tagName === "DETAILS") {
+      closeSiblingDetails(current);
+      current.open = true;
+    }
     current = current.parentElement;
   }
   node.classList.add("is-hit");
   node.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function applyTheme(name) {
-  const theme = name === "sakura" ? name : "light";
-  document.documentElement.dataset.theme = theme;
-  localStorage.setItem("aif-c01-look", theme);
-  document.querySelectorAll("[data-theme-set]").forEach((button) => {
-    button.classList.toggle("is-on", button.dataset.themeSet === theme);
-    button.setAttribute("aria-pressed", button.dataset.themeSet === theme ? "true" : "false");
+const PRESET_ACCENT = { light: "#0c6e8a", dark: "#8fd4ee", sakura: "#e56b8a" };
+const PAGE_MIX = { light: ["#ffffff", 0.9], dark: ["#0c0c0e", 0.86], sakura: ["#fff1f5", 0.82] };
+
+function hexToRgb(hex) {
+  const raw = hex.replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map((ch) => ch + ch).join("") : raw;
+  const num = parseInt(full, 16);
+  return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+}
+
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function mixHex(from, to, amount) {
+  const a = hexToRgb(from);
+  const b = hexToRgb(to);
+  return rgbToHex(a.r + (b.r - a.r) * amount, a.g + (b.g - a.g) * amount, a.b + (b.b - a.b) * amount);
+}
+
+function luminance(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+function loadTheme() {
+  const blank = { preset: "light", color: "", background: "", effect: "" };
+  try {
+    const raw = localStorage.getItem("aif-c01-theme");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        preset: ["light", "dark", "sakura"].includes(parsed.preset) ? parsed.preset : "light",
+        color: /^#[0-9a-fA-F]{6}$/.test(parsed.color || "") ? parsed.color : "",
+        background: typeof parsed.background === "string" && parsed.background.startsWith("data:image/") ? parsed.background : "",
+        effect: ["rain", "sakura", "snow"].includes(parsed.effect) ? parsed.effect : ""
+      };
+    }
+  } catch (error) {
+    return blank;
+  }
+  if (localStorage.getItem("aif-c01-look") === "sakura") return { preset: "sakura", color: "", background: "", effect: "sakura" };
+  return blank;
+}
+
+function paintTheme(settings) {
+  const root = document.documentElement;
+  const preset = ["light", "dark", "sakura"].includes(settings.preset) ? settings.preset : "light";
+  root.dataset.theme = preset;
+  root.dataset.effect = ["rain", "sakura", "snow"].includes(settings.effect) ? settings.effect : "none";
+  if (settings.color) {
+    const [pageBase, pageAmount] = PAGE_MIX[preset];
+    const accentText = preset === "dark"
+      ? (luminance(settings.color) < 0.55 ? mixHex(settings.color, "#ffffff", 0.45) : settings.color)
+      : (luminance(settings.color) > 0.62 ? mixHex(settings.color, "#102028", 0.45) : settings.color);
+    root.dataset.accent = "custom";
+    root.style.setProperty("--accent", settings.color);
+    root.style.setProperty("--accent-2", accentText);
+    root.style.setProperty("--page", mixHex(settings.color, pageBase, pageAmount));
+    root.style.setProperty("--primary-text", luminance(settings.color) > 0.72 ? "#1b2832" : "#ffffff");
+  } else {
+    delete root.dataset.accent;
+    ["--accent", "--accent-2", "--page", "--primary-text"].forEach((name) => root.style.removeProperty(name));
+  }
+  if (settings.background) root.style.setProperty("--bg-image", `url("${settings.background}")`);
+  else root.style.removeProperty("--bg-image");
+}
+
+function buildFx() {
+  ["rain", "sakura", "snow"].forEach((name) => {
+    const box = document.getElementById(`fx-${name}`);
+    if (box && !box.childElementCount) box.innerHTML = "<span></span>".repeat(18);
+  });
+}
+
+let currentTheme = loadTheme();
+let themeDraft = null;
+let themeImageReading = false;
+
+function cloneTheme(theme) {
+  return { preset: theme.preset, color: theme.color || "", background: theme.background || "", effect: theme.effect || "" };
+}
+
+function syncThemeForm() {
+  document.querySelectorAll("[data-preset]").forEach((button) => {
+    button.classList.toggle("is-on", button.dataset.preset === themeDraft.preset);
+  });
+  document.getElementById("theme-color").value = themeDraft.color || PRESET_ACCENT[themeDraft.preset] || "#0c6e8a";
+  const preview = document.getElementById("theme-bg-preview");
+  const clear = document.getElementById("theme-bg-clear");
+  if (themeDraft.background) {
+    preview.src = themeDraft.background;
+    preview.classList.remove("hidden");
+    clear.classList.remove("hidden");
+  } else {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+    clear.classList.add("hidden");
+  }
+  const effect = themeDraft.effect || "";
+  document.querySelectorAll('input[name="theme-effect"]').forEach((input) => {
+    input.checked = input.value === effect;
+  });
+  document.getElementById("theme-note").textContent = "";
+}
+
+function openThemePanel() {
+  themeDraft = cloneTheme(currentTheme);
+  syncThemeForm();
+  const panel = document.getElementById("theme-panel");
+  panel.classList.add("is-open");
+  panel.setAttribute("aria-hidden", "false");
+  document.getElementById("theme-open").setAttribute("aria-expanded", "true");
+}
+
+function closeThemePanel() {
+  const panel = document.getElementById("theme-panel");
+  panel.classList.remove("is-open");
+  panel.setAttribute("aria-hidden", "true");
+  document.getElementById("theme-open").setAttribute("aria-expanded", "false");
+  themeDraft = null;
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      let data = canvas.toDataURL("image/jpeg", 0.72);
+      if (data.length > 1500000) data = canvas.toDataURL("image/jpeg", 0.5);
+      resolve(data);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("read"));
+    };
+    img.src = url;
   });
 }
 
@@ -507,10 +669,70 @@ document.getElementById("domain-cards").onclick = (event) => {
   if (button) startPractice(button.dataset.start);
 };
 document.getElementById("start-exam").onclick = startExam;
-document.querySelector(".theme-switch").onclick = (event) => {
-  const button = event.target.closest("[data-theme-set]");
-  if (button) applyTheme(button.dataset.themeSet);
+document.getElementById("knowledge").addEventListener("click", (event) => {
+  const summary = event.target.closest("summary");
+  if (!summary || !event.currentTarget.contains(summary)) return;
+  const details = summary.parentElement;
+  if (!details || details.tagName !== "DETAILS" || details.open) return;
+  closeSiblingDetails(details);
+});
+document.getElementById("theme-open").onclick = openThemePanel;
+document.getElementById("theme-cancel").onclick = closeThemePanel;
+document.getElementById("theme-panel").onclick = (event) => {
+  if (event.target.id === "theme-panel") closeThemePanel();
 };
+document.getElementById("theme-presets").onclick = (event) => {
+  const button = event.target.closest("[data-preset]");
+  if (!button || !themeDraft) return;
+  themeDraft.preset = button.dataset.preset;
+  themeDraft.color = "";
+  syncThemeForm();
+};
+document.getElementById("theme-color").oninput = (event) => {
+  if (themeDraft) themeDraft.color = event.target.value;
+};
+document.getElementById("theme-bg-file").onchange = (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file || !themeDraft) return;
+  themeImageReading = true;
+  document.getElementById("theme-note").textContent = "正在处理图片…";
+  compressImage(file).then((data) => {
+    themeDraft.background = data;
+    themeImageReading = false;
+    syncThemeForm();
+  }).catch(() => {
+    themeImageReading = false;
+    document.getElementById("theme-note").textContent = "这张图片读不了，换一张。";
+  });
+};
+document.getElementById("theme-bg-clear").onclick = () => {
+  if (!themeDraft) return;
+  themeDraft.background = "";
+  document.getElementById("theme-bg-file").value = "";
+  syncThemeForm();
+};
+document.getElementById("theme-save").onclick = () => {
+  if (!themeDraft) return;
+  if (themeImageReading) {
+    document.getElementById("theme-note").textContent = "图片还在处理，请稍等再保存。";
+    return;
+  }
+  const picked = document.querySelector('input[name="theme-effect"]:checked');
+  const next = cloneTheme(themeDraft);
+  next.effect = picked ? picked.value : "";
+  try {
+    localStorage.setItem("aif-c01-theme", JSON.stringify(next));
+  } catch (error) {
+    document.getElementById("theme-note").textContent = "图片太大，存不下。换一张小一点的，或先移除背景。";
+    return;
+  }
+  currentTheme = next;
+  paintTheme(currentTheme);
+  closeThemePanel();
+};
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.getElementById("theme-panel").classList.contains("is-open")) closeThemePanel();
+});
 document.getElementById("knowledge-search").onsubmit = (event) => {
   event.preventDefault();
   searchKnowledge(document.getElementById("knowledge-query").value);
@@ -575,7 +797,11 @@ const presetExam = new URLSearchParams(location.search).get("exam");
 applyExamProfile(presetExam || localStorage.getItem("aif-site-exam") || "aif");
 const presetView = new URLSearchParams(location.search).get("view");
 applyView(presetView === "practice" || presetView === "exam" ? presetView : "learn");
-applyTheme(document.documentElement.dataset.theme || "light");
+buildFx();
+const queryTheme = new URLSearchParams(location.search).get("theme");
+const firstPaint = cloneTheme(currentTheme);
+if (["light", "dark", "sakura"].includes(queryTheme)) firstPaint.preset = queryTheme;
+paintTheme(firstPaint);
 const presetQuery = new URLSearchParams(location.search).get("q");
 if (presetQuery) {
   document.getElementById("knowledge-query").value = presetQuery;
