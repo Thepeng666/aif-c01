@@ -302,20 +302,46 @@ main { padding: 28px 7vw 72px; }
 .intro h1 { margin: 0 0 8px; font-size: 34px; font-weight: 700; color: var(--heading); }
 .intro p { margin: 0; max-width: 760px; color: var(--muted); line-height: 1.7; }
 
-.search { display: flex; gap: 8px; margin: 0; flex: 1; max-width: 460px; }
+.search { position: relative; display: flex; margin: 0; flex: 1; max-width: 460px; }
 .search.is-hidden { display: none; }
 .search input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 8px 46px 8px 16px;
   font: inherit;
   color: var(--text);
   background: var(--choice-bg);
 }
 .search input:focus { outline: 2px solid var(--cyan); outline-offset: 1px; }
-.answers { display: grid; gap: 12px; margin-top: 16px; }
+.search-go {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: var(--primary-text);
+  cursor: pointer;
+}
+.search-go svg { width: 16px; height: 16px; display: block; }
+.answers { display: grid; gap: 12px; }
+.search-modal-card {
+  width: min(720px, 100%);
+  max-height: min(80vh, 760px);
+  display: flex;
+  flex-direction: column;
+}
+.search-modal-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.search-modal-bar h2 { margin: 0; }
+.search-modal-card .answers { overflow: auto; padding-right: 4px; }
 .answer, .answer-empty {
   background: var(--card);
   border: 1px solid var(--line);

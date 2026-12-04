@@ -120,14 +120,21 @@ function highlightTerms(text, terms) {
   return html;
 }
 
+function closeSearchModal() {
+  document.getElementById("search-modal").classList.add("hidden");
+}
+
 function searchKnowledge(raw) {
   const box = document.getElementById("knowledge-answers");
   const terms = raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
   document.querySelectorAll("#knowledge details.is-hit").forEach((node) => node.classList.remove("is-hit"));
   if (!terms.length) {
     box.innerHTML = "";
+    closeSearchModal();
     return;
   }
+  document.getElementById("search-modal-title").textContent = `「${raw.trim()}」的搜索结果`;
+  document.getElementById("search-modal").classList.remove("hidden");
   const hits = knowledgeEntries().map((item) => {
     const title = item.title.toLowerCase();
     const body = item.text.toLowerCase();
@@ -149,6 +156,7 @@ function searchKnowledge(raw) {
 }
 
 function openKnowledgeSection(id) {
+  closeSearchModal();
   const node = document.getElementById(id);
   if (!node) return;
   document.querySelectorAll("#knowledge details.is-hit").forEach((item) => item.classList.remove("is-hit"));
@@ -404,9 +412,6 @@ document.getElementById("knowledge-search").onsubmit = (event) => {
   event.preventDefault();
   searchKnowledge(document.getElementById("knowledge-query").value);
 };
-document.getElementById("knowledge-query").oninput = (event) => {
-  searchKnowledge(event.target.value);
-};
 document.getElementById("knowledge-answers").onclick = (event) => {
   const button = event.target.closest("[data-open]");
   if (button) openKnowledgeSection(button.dataset.open);
@@ -423,6 +428,10 @@ document.getElementById("leave-exam-stay").onclick = () => {
 };
 document.getElementById("leave-exam").onclick = (event) => {
   if (event.target.id === "leave-exam") document.getElementById("leave-exam-stay").click();
+};
+document.getElementById("search-modal-close").onclick = closeSearchModal;
+document.getElementById("search-modal").onclick = (event) => {
+  if (event.target.id === "search-modal") closeSearchModal();
 };
 
 renderKnowledge();
