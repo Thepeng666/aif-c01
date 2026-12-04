@@ -273,7 +273,7 @@ function openKnowledgeSection(id) {
 }
 
 function applyTheme(name) {
-  const theme = name === "ironman" || name === "sakura" ? name : "light";
+  const theme = name === "sakura" ? name : "light";
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("aif-c01-look", theme);
   document.querySelectorAll("[data-theme-set]").forEach((button) => {

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AWS 认证学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
   <script>
     (function () {
-      var allowed = { light: 1, sakura: 1, ironman: 1 };
+      var allowed = { light: 1, sakura: 1 };
       var query = new URLSearchParams(location.search).get("theme");
       var saved = query || localStorage.getItem("aif-c01-look") || "light";
       document.documentElement.dataset.theme = allowed[saved] ? saved : "light";
@@ -16,11 +16,6 @@
 </head>
 <body>
   <div class="petals sakura" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span><span></span>
-  </div>
-  <div class="petals snow" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -55,9 +50,6 @@
         </button>
         <button type="button" data-theme-set="sakura" title="樱花" aria-label="樱花">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.1" fill="currentColor"></circle><circle cx="12" cy="6.2" r="2.5" fill="currentColor"></circle><circle cx="17" cy="9.6" r="2.5" fill="currentColor"></circle><circle cx="15.2" cy="15.6" r="2.5" fill="currentColor"></circle><circle cx="8.8" cy="15.6" r="2.5" fill="currentColor"></circle><circle cx="7" cy="9.6" r="2.5" fill="currentColor"></circle></svg>
-        </button>
-        <button type="button" data-theme-set="ironman" title="钢铁侠" aria-label="钢铁侠">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="12" cy="12" r="3.2" fill="currentColor"></circle><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="1.4"></circle></svg>
         </button>
       </div>
     </div>
@@ -125,10 +117,10 @@
     </div>
   </div>
 
-  <script src="data/questions.js?v=8"></script>
-  <script src="data/knowledge.js?v=8"></script>
-  <script src="data/aib-questions.js?v=8"></script>
-  <script src="data/aib-knowledge.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="data/questions.js?v=9"></script>
+  <script src="data/knowledge.js?v=9"></script>
+  <script src="data/aib-questions.js?v=9"></script>
+  <script src="data/aib-knowledge.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
