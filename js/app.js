@@ -191,6 +191,9 @@ function renderKnowledge() {
   const html = EXAM_PROFILES[currentExamId].knowledge();
   const root = document.getElementById("knowledge");
   root.innerHTML = html || "<p>知识点没有加载。</p>";
+  root.querySelectorAll("details").forEach((details, index) => {
+    if (!details.id) details.id = `sec-${index}`;
+  });
   showInnerSections(root);
   enforceAccordion(root);
 }
@@ -332,7 +335,10 @@ function openKnowledgeSection(id) {
     current = current.parentElement;
   }
   node.classList.add("is-hit");
-  node.scrollIntoView({ behavior: "smooth", block: "start" });
+  requestAnimationFrame(() => {
+    const top = node.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+  });
 }
 
 const PRESET_ACCENT = { light: "#0c6e8a", dark: "#8fd4ee", sakura: "#e56b8a" };
