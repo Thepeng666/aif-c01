@@ -428,7 +428,8 @@ main { padding: 28px 7vw 72px; }
   box-shadow: var(--shadow);
   overflow: hidden;
 }
-.knowledge details.is-hit { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.knowledge details.is-hit, .knowledge .knowledge-block.is-hit { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.knowledge-block { scroll-margin-top: 84px; margin: 8px 0 18px; }
 .knowledge summary {
   cursor: pointer;
   padding: 14px 16px;

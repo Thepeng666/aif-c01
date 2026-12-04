@@ -3,7 +3,7 @@ const EXAM_PROFILES = {
     mark: "AIF",
     title: "AWS AI Practitioner",
     sub: "指南 1.2",
-    learn: "大节默认收起。同一层的折叠只展开一个。搜索结果在弹窗里打开。",
+    learn: "大节默认收起，同一层只展开一个。大节里面的内容全部直接显示。",
     practice: "按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。",
     exam: "65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。",
     search: "搜知识点，例如：回归、RAG、Bedrock",
@@ -27,7 +27,7 @@ const EXAM_PROFILES = {
     mark: "AIB",
     title: "AI Business Strategist",
     sub: "Beta · 85 题",
-    learn: "按四个领域整理业务战略笔记，并接上 Skill Builder 的官方备考入口。大节默认收起，同一层只展开一个。",
+    learn: "按四个领域整理。大节默认收起，同一层只展开一个。大节里面的内容全部直接显示。",
     practice: "题目和选项都是英文。确认答案后显示题干译文、选项译文和中文解析。每次进入会打乱题目和选项。",
     exam: "按当前 Beta 场次：85 题、170 分钟，四个领域全部抽入并打乱顺序和选项。考试指南里的标准场次是 130 分钟，预约后以考场说明为准。未作答按错误计。这里的正确率是原始分，不是缩放分 700。考试过程中只显示英文。",
     search: "搜知识点，例如：ROI、治理、RAG、准备度",
@@ -156,10 +156,42 @@ function enforceAccordion(root) {
   });
 }
 
+function showInnerSections(root) {
+  const nested = [...root.querySelectorAll("details details")];
+  nested.sort((a, b) => {
+    const depth = (node) => {
+      let count = 0;
+      let current = node.parentElement;
+      while (current) {
+        if (current.tagName === "DETAILS") count += 1;
+        current = current.parentElement;
+      }
+      return count;
+    };
+    return depth(b) - depth(a);
+  });
+  let sequence = 0;
+  nested.forEach((details) => {
+    if (!details.isConnected) return;
+    const summary = details.querySelector(":scope > summary");
+    const section = document.createElement("section");
+    section.className = "knowledge-block";
+    section.id = details.id || `kb-${sequence += 1}`;
+    const heading = document.createElement("h3");
+    heading.textContent = summary ? summary.textContent.replace(/\s+/g, " ").trim() : "";
+    section.appendChild(heading);
+    [...details.childNodes].forEach((node) => {
+      if (node !== summary) section.appendChild(node);
+    });
+    details.replaceWith(section);
+  });
+}
+
 function renderKnowledge() {
   const html = EXAM_PROFILES[currentExamId].knowledge();
   const root = document.getElementById("knowledge");
   root.innerHTML = html || "<p>知识点没有加载。</p>";
+  showInnerSections(root);
   enforceAccordion(root);
 }
 
@@ -210,13 +242,19 @@ function escapeHtml(value) {
 }
 
 function knowledgeEntries() {
-  return [...document.querySelectorAll("#knowledge details")].map((node) => {
+  const sections = [
+    ...document.querySelectorAll("#knowledge details"),
+    ...document.querySelectorAll("#knowledge .knowledge-block")
+  ];
+  return sections.map((node) => {
     const summary = node.querySelector(":scope > summary");
-    const body = node.querySelector(":scope > .section-body");
-    const clone = body ? body.cloneNode(true) : null;
-    if (clone) clone.querySelectorAll("details").forEach((child) => child.remove());
-    const title = summary ? summary.textContent.replace(/\s+/g, " ").trim() : "";
-    const text = clone ? clone.textContent.replace(/\s+/g, " ").trim() : "";
+    const heading = node.querySelector(":scope > h3");
+    const body = node.querySelector(":scope > .section-body") || node;
+    const clone = body.cloneNode(true);
+    clone.querySelectorAll("details, .knowledge-block").forEach((child) => child.remove());
+    if (heading && body === node) clone.querySelector(":scope > h3")?.remove();
+    const title = (summary || heading) ? (summary || heading).textContent.replace(/\s+/g, " ").trim() : "";
+    const text = clone.textContent.replace(/\s+/g, " ").trim();
     const parent = node.parentElement ? node.parentElement.closest("details") : null;
     const parentTitle = parent ? parent.querySelector(":scope > summary").textContent.replace(/\s+/g, " ").trim() : "";
     return { node, title, text, parentTitle };
@@ -252,7 +290,7 @@ function closeSearchModal() {
 function searchKnowledge(raw) {
   const box = document.getElementById("knowledge-answers");
   const terms = raw.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  document.querySelectorAll("#knowledge details.is-hit").forEach((node) => node.classList.remove("is-hit"));
+  document.querySelectorAll("#knowledge details.is-hit, #knowledge .knowledge-block.is-hit").forEach((node) => node.classList.remove("is-hit"));
   if (!terms.length) {
     box.innerHTML = "";
     closeSearchModal();
@@ -284,7 +322,7 @@ function openKnowledgeSection(id) {
   closeSearchModal();
   const node = document.getElementById(id);
   if (!node) return;
-  document.querySelectorAll("#knowledge details.is-hit").forEach((item) => item.classList.remove("is-hit"));
+  document.querySelectorAll("#knowledge details.is-hit, #knowledge .knowledge-block.is-hit").forEach((item) => item.classList.remove("is-hit"));
   let current = node;
   while (current) {
     if (current.tagName === "DETAILS") {
