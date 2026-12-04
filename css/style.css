@@ -244,17 +244,21 @@ html[data-theme="ironman"] .sakura { display: none; }
   background: var(--header-bg);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; gap: 12px; align-items: center; }
-.exam-pick select {
-  font: inherit;
-  color: var(--text);
-  background: var(--choice-bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 8px 12px;
-}
-.brand strong { display: block; letter-spacing: 0.03em; }
+.brand { display: flex; gap: 12px; align-items: center; flex: 0 0 auto; }
+.brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.brand strong { display: block; letter-spacing: 0.03em; white-space: nowrap; }
 .brand small { color: var(--muted); }
+.exam-switch { display: flex; gap: 10px; }
+.exam-switch button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.exam-switch button.is-on { color: var(--heading); font-weight: 700; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
 .mark {
   width: 48px;
@@ -405,11 +409,13 @@ main { padding: 28px 7vw 72px; }
 .knowledge .toc a:hover { text-decoration: underline; }
 .knowledge h2, .knowledge h3 { font-weight: 700; color: var(--heading); }
 .knowledge h3 { font-size: 18px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--open-line); }
-.knowledge p, .knowledge li { line-height: 1.75; }
+.knowledge p, .knowledge li { line-height: 1.75; word-break: keep-all; line-break: strict; }
+.knowledge .section-body { overflow-x: auto; }
 .knowledge ul, .knowledge ol { padding-left: 1.3em; }
 .knowledge .toc { margin: 8px 0 4px; }
 .knowledge table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   margin: 12px 0 18px;
@@ -419,7 +425,7 @@ main { padding: 28px 7vw 72px; }
   border-radius: 12px;
   overflow: hidden;
 }
-.knowledge th, .knowledge td { border-bottom: 1px solid var(--table-line); padding: 8px 10px; vertical-align: top; text-align: left; }
+.knowledge th, .knowledge td { border-bottom: 1px solid var(--table-line); padding: 8px 10px; vertical-align: top; text-align: left; white-space: nowrap; word-break: keep-all; }
 .knowledge tr:last-child td { border-bottom: 0; }
 .knowledge th { background: var(--table-head); color: var(--table-head-text); }
 .knowledge code { font-family: Consolas, "Microsoft YaHei", monospace; color: var(--cyan-2); }
@@ -454,10 +460,12 @@ main { padding: 28px 7vw 72px; }
 .ghost { margin-right: 8px; }
 .mini { padding: 6px 12px; }
 
+#exam-blurb { max-width: none; word-break: keep-all; line-break: strict; }
 .exam-panel { margin-top: 22px; display: flex; justify-content: space-between; gap: 18px; align-items: center; }
-.exam-facts { display: flex; gap: 22px; list-style: none; padding: 0; margin: 0; }
-.exam-facts b { display: block; font-size: 28px; color: var(--cyan); }
-.exam-facts span { color: var(--muted); }
+.exam-facts { display: flex; gap: 28px; list-style: none; padding: 0; margin: 0; flex-wrap: nowrap; }
+.exam-facts li { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.exam-facts b { display: inline; font-size: 28px; color: var(--cyan); }
+.exam-facts span { color: var(--muted); white-space: nowrap; }
 
 .runner { margin-top: 8px; }
 .runner-bar {
@@ -536,6 +544,7 @@ html[data-theme="light"] .mark { border-color: var(--cyan); box-shadow: none; }
   .top, .header-actions { flex-direction: column; align-items: flex-start; }
   .search { max-width: none; width: 100%; }
   .stat-row, .exam-panel { grid-template-columns: 1fr; display: grid; }
+  .exam-facts { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .petals span { animation: none; top: 12vh; }

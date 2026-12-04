@@ -2,7 +2,7 @@ const EXAM_PROFILES = {
   aif: {
     mark: "AIF",
     title: "AWS AI Practitioner",
-    sub: "AIF-C01 · 指南 1.2",
+    sub: "指南 1.2",
     learn: "按考试的五个领域整理。大节默认收起，点开后里面的小节已经展开。用顶部搜索框查找，结果会在弹窗里打开。",
     practice: "按领域练习。每次进入都会打乱题目顺序和选项顺序。单选四选一；多选必须全部选对。",
     exam: "65 题，90 分钟。按五个领域的权重抽题，每次题目组合不同，选项也会打乱。未作答按错误计。这里的正确率是原始分，不是正式考试的缩放分 700。",
@@ -26,7 +26,7 @@ const EXAM_PROFILES = {
   aib: {
     mark: "AIB",
     title: "AI Business Strategist",
-    sub: "AIB-C01 · Beta 85 题",
+    sub: "Beta · 85 题",
     learn: "按四个领域整理业务战略笔记，并接上 Skill Builder 的官方备考入口。大节默认收起。搜索结果在弹窗里打开。",
     practice: "题目和选项都是英文。确认答案后显示题干译文、选项译文和中文解析。每次进入会打乱题目和选项。",
     exam: "按当前 Beta 场次：85 题、170 分钟，四个领域全部抽入并打乱顺序和选项。考试指南里的标准场次是 130 分钟，预约后以考场说明为准。未作答按错误计。这里的正确率是原始分，不是缩放分 700。考试过程中只显示英文。",
@@ -160,7 +160,11 @@ function applyExamProfile(id) {
   statsKey = profile.statsKey;
   historyKey = profile.historyKey;
   localStorage.setItem("aif-site-exam", currentExamId);
-  document.getElementById("exam-switch").value = currentExamId;
+  document.querySelectorAll("[data-exam]").forEach((button) => {
+    const on = button.dataset.exam === currentExamId;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   document.getElementById("brand-mark").textContent = profile.mark;
   document.getElementById("brand-title").textContent = profile.title;
   document.getElementById("brand-sub").textContent = profile.sub;
@@ -530,7 +534,9 @@ document.getElementById("leave-exam-stay").onclick = () => {
   document.getElementById("leave-exam").classList.add("hidden");
   pendingView = null;
   pendingExam = null;
-  document.getElementById("exam-switch").value = currentExamId;
+  document.querySelectorAll("[data-exam]").forEach((button) => {
+    button.classList.toggle("is-on", button.dataset.exam === currentExamId);
+  });
 };
 document.getElementById("leave-exam").onclick = (event) => {
   if (event.target.id === "leave-exam") document.getElementById("leave-exam-stay").click();
@@ -540,11 +546,12 @@ document.getElementById("search-modal").onclick = (event) => {
   if (event.target.id === "search-modal") closeSearchModal();
 };
 
-document.getElementById("exam-switch").onchange = (event) => {
-  const next = event.target.value;
+document.querySelector(".exam-switch").onclick = (event) => {
+  const button = event.target.closest("[data-exam]");
+  if (!button) return;
+  const next = button.dataset.exam;
   if (next === currentExamId) return;
   if (activeExam) {
-    event.target.value = currentExamId;
     pendingExam = next;
     document.getElementById("leave-exam").classList.remove("hidden");
     return;
@@ -554,7 +561,8 @@ document.getElementById("exam-switch").onchange = (event) => {
 
 const presetExam = new URLSearchParams(location.search).get("exam");
 applyExamProfile(presetExam || localStorage.getItem("aif-site-exam") || "aif");
-applyView("learn");
+const presetView = new URLSearchParams(location.search).get("view");
+applyView(presetView === "practice" || presetView === "exam" ? presetView : "learn");
 applyTheme(document.documentElement.dataset.theme || "light");
 const presetQuery = new URLSearchParams(location.search).get("q");
 if (presetQuery) {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AWS 认证学习与模拟考试</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <script>
     (function () {
       var allowed = { light: 1, sakura: 1, ironman: 1 };
@@ -28,17 +28,15 @@
   <header class="top">
     <div class="brand">
       <span class="mark" id="brand-mark">AIF</span>
-      <div>
+      <div class="brand-copy">
         <strong id="brand-title">AWS AI Practitioner</strong>
-        <small id="brand-sub">AIF-C01 · 指南 1.2</small>
+        <div class="exam-switch" role="group" aria-label="选择考试">
+          <button type="button" data-exam="aif" class="is-on">AIF-C01</button>
+          <button type="button" data-exam="aib">AIB-C01</button>
+        </div>
+        <small id="brand-sub">指南 1.2</small>
       </div>
     </div>
-    <label class="exam-pick">
-      <select id="exam-switch" aria-label="选择考试">
-        <option value="aif">AIF-C01</option>
-        <option value="aib">AIB-C01</option>
-      </select>
-    </label>
     <form class="search header-search" id="knowledge-search">
       <input id="knowledge-query" type="search" placeholder="搜知识点，例如：回归、RAG、Bedrock" autocomplete="off" aria-label="搜索知识点">
       <button class="search-go" type="submit" aria-label="搜索">
@@ -127,10 +125,10 @@
     </div>
   </div>
 
-  <script src="data/questions.js?v=7"></script>
-  <script src="data/knowledge.js?v=7"></script>
-  <script src="data/aib-questions.js?v=7"></script>
-  <script src="data/aib-knowledge.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="data/questions.js?v=8"></script>
+  <script src="data/knowledge.js?v=8"></script>
+  <script src="data/aib-questions.js?v=8"></script>
+  <script src="data/aib-knowledge.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
