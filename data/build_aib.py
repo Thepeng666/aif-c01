@@ -116,9 +116,15 @@ def build_knowledge():
 
 
 def main():
-    rows = parse_questions()
-    bad = [row for row in rows if not row["choices"] or not row["answer"] or len(row["choices"]) != len(row["choicesZh"])]
-    print("questions", len(rows), "bad", len(bad), "multi", sum(row["type"] == "multi" for row in rows))
+    from aib_extra import extra_questions
+    rows = parse_questions() + extra_questions()
+    stems = [row["stem"] for row in rows]
+    duplicate_stems = len(stems) - len(set(stems))
+    bad = [row for row in rows if not row["choices"] or not row["answer"] or len(row["choices"]) != len(row["choicesZh"]) or any(index >= len(row["choices"]) or index < 0 for index in row["answer"])]
+    counts = {domain: sum(row["domain"] == domain for row in rows) for domain in (1, 2, 3, 4)}
+    print("questions", len(rows), "bad", len(bad), "multi", sum(row["type"] == "multi" for row in rows), "dupes", duplicate_stems, "counts", counts)
+    if bad or duplicate_stems or len(rows) != 300:
+        raise SystemExit("question bank failed validation")
     (ROOT / "aib-questions.js").write_text(
         "window.AIB_QUESTIONS = " + json.dumps(rows, ensure_ascii=False) + ";\n",
         encoding="utf-8",
