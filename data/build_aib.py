@@ -68,51 +68,80 @@ def parse_questions():
     return rows
 
 
-def clean_markdown(text):
-    text = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S)
-    def link(match):
-        body = match.group(1)
-        label = body.split("|")[-1]
-        return label.split("/")[-1].replace("-", " ")
-    text = re.sub(r"\[\[([^\]]+)\]\]", link, text)
-    return text.strip()
+NOTES = ROOT / "aib-notes.md"
+NOTE_SECTIONS = []
+NOTE_SEQUENCE = 0
 
 
-def to_html(text):
-    return markdown.markdown(clean_markdown(text), extensions=["tables", "fenced_code", "sane_lists"])
+def matching_close(text, start):
+    depth = 1
+    i = start
+    while i < len(text):
+        next_open = text.find("<details", i)
+        next_close = text.find("</details>", i)
+        if next_close == -1:
+            raise ValueError("unclosed details")
+        if next_open != -1 and next_open < next_close:
+            depth += 1
+            i = next_open + len("<details")
+        else:
+            depth -= 1
+            if depth == 0:
+                return next_close
+            i = next_close + len("</details>")
+    raise ValueError("unclosed details")
+
+
+def render_notes(text, depth=0):
+    global NOTE_SEQUENCE
+    parts = []
+    i = 0
+    while i < len(text):
+        start = text.find("<details", i)
+        if start == -1:
+            chunk = text[i:]
+            if chunk.strip():
+                parts.append(markdown.markdown(chunk.strip(), extensions=["tables", "fenced_code", "sane_lists"]))
+            break
+        before = text[i:start]
+        if before.strip():
+            parts.append(markdown.markdown(before.strip(), extensions=["tables", "fenced_code", "sane_lists"]))
+        gt = text.find(">", start)
+        open_tag = text[start:gt + 1]
+        close = matching_close(text, gt + 1)
+        inner = text[gt + 1:close]
+        summary_match = re.match(r"\s*<summary>(.*?)</summary>", inner, re.S)
+        summary = summary_match.group(1).strip()
+        body = re.sub(r"^\s*#{1,3}[^\n]*\n", "", inner[summary_match.end():], count=1)
+        if "目录" in summary and depth == 0:
+            body_html = "<!--TOC-->"
+            section_id = "toc"
+        else:
+            body_html = render_notes(body, depth + 1)
+            if depth == 0:
+                section_id = f"s{len(NOTE_SECTIONS)}"
+                plain = re.sub(r"<[^>]+>", "", summary)
+                NOTE_SECTIONS.append((section_id, plain))
+            else:
+                NOTE_SEQUENCE += 1
+                section_id = f"n{NOTE_SEQUENCE}"
+        source_open = re.search(r"\sopen(\s|>)", open_tag)
+        opened = " open" if depth > 0 or source_open else ""
+        parts.append(
+            f'<details id="{section_id}"{opened}><summary>{summary}</summary>'
+            f'<div class="section-body">{body_html}</div></details>'
+        )
+        i = close + len("</details>")
+    return "\n".join(parts)
 
 
 def build_knowledge():
-    intro = """
-<p>AWS Certified AI Business Strategist（AIB-C01）考的是业务判断：怎么选 AI 方案、怎么证明价值、怎么治理风险、怎么从试点扩到全公司。不考写代码，也不考亲手部署。</p>
-<ul>
-<li>考试指南：<a href="https://docs.aws.amazon.com/aws-certification/latest/ai-business-strategist-01/ai-business-strategist-01.html">AIB-C01 Exam Guide</a>。标准场次 85 题、130 分钟，通过分是缩放分 700。</li>
-<li>当前 Beta 场次在认证页写的是 85 题、170 分钟。预约后以 Pearson VUE 的场次说明为准。</li>
-<li>官方备考目录：<a href="https://skillbuilder.aws/category/exam-prep/ai-business-strategist-business-AIB-C01">Skill Builder · AIB-C01</a>。官方练习题集约 20 题，官方预考约 45 题、90 分钟，另有分领域练习。这些要登录后在 Skill Builder 里做，这里不收录原文。</li>
-<li>下面的笔记来自你整理的知识库，按四大领域和技能点折叠。练习题在「刷题」和「模拟考试」里。</li>
-</ul>
-""".strip()
-    blocks = [intro]
-    folders = [item for item in SRC.iterdir() if item.is_dir()]
-    for folder in folders:
-        files = []
-        for path in sorted(folder.rglob("*")):
-            if path.suffix.lower() != ".md" or path.name in SKIP_NAMES:
-                continue
-            files.append(path)
-        if not files:
-            continue
-        inner = []
-        for path in files:
-            title = path.stem
-            body = to_html(path.read_text(encoding="utf-8"))
-            inner.append(
-                f'<details open><summary>{title}</summary><div class="section-body">{body}</div></details>'
-            )
-        blocks.append(
-            f"<details><summary>{folder.name}</summary><div class=\"section-body\">{''.join(inner)}</div></details>"
-        )
-    return "\n".join(blocks)
+    global NOTE_SEQUENCE
+    NOTE_SECTIONS.clear()
+    NOTE_SEQUENCE = 0
+    html = render_notes(NOTES.read_text(encoding="utf-8"))
+    toc = "".join(f'<li><a href="#{sid}">{label}</a></li>' for sid, label in NOTE_SECTIONS)
+    return html.replace("<!--TOC-->", f'<ol class="toc">{toc}</ol>')
 
 
 def main():
